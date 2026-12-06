@@ -4,14 +4,14 @@ import {
   RouterProvider,
 } from 'react-router-dom';
 import { AuthProvider } from './modules/auth/context/AuthProvider';
-import RoleRoute from './modules/auth/components/RoleRoute';
+import ProtectedRoute from './modules/auth/components/ProtectedRoute';
+import { ROLES } from './modules/auth/helpers/roles';
 
 // Auth Module
 import AdminLoginPage from './modules/auth/pages/AdminLoginPage';
-import AdminRegisterPage from './modules/auth/pages/AdminRegisterPage';
+import PatientLoginPage from './modules/auth/pages/PatientLoginPage';
 
 // Patients Module
-import PatientLoginPage from './modules/patients/pages/PatientLoginPage';
 import PatientLayout from './modules/patients/components/PatientLayout';
 import PatientHome from './modules/patients/pages/PatientHome';
 import AppointmentsPage from './modules/patients/pages/AppointmentsPage';
@@ -36,18 +36,14 @@ const routes = [
     path: '/admin/login',
     element: <AdminLoginPage />,
   },
-  {
-    path: '/admin/register',
-    element: <AdminRegisterPage />,
-  },
 
   // Rutas privadas de pacientes (URL base y turnos)
   {
     path: '/',
     element: (
-      <RoleRoute role="Paciente" redirectTo="/login">
+      <ProtectedRoute allowedRoles={[ROLES.PATIENT]} redirectTo="/login">
         <PatientLayout />
-      </RoleRoute>
+      </ProtectedRoute>
     ),
     children: [
       {
@@ -65,9 +61,9 @@ const routes = [
   {
     path: '/admin',
     element: (
-      <RoleRoute role="Administrador" redirectTo="/admin/login">
+      <ProtectedRoute allowedRoles={[ROLES.ADMIN]} redirectTo="/admin/login">
         <DashboardLayout />
-      </RoleRoute>
+      </ProtectedRoute>
     ),
     children: [
       {
@@ -79,16 +75,17 @@ const routes = [
         element: <OverviewPage />,
       },
       {
-        path: 'patients',
+        path: 'appointments',
         element: <AppointmentsSearchPage />,
+      },
+      // Rutas anteriores de la búsqueda de citas (se conservan como redirección).
+      {
+        path: 'patients',
+        element: <Navigate to="/admin/appointments" replace />,
       },
       {
         path: 'patient-search',
-        element: <AppointmentsSearchPage />,
-      },
-      {
-        path: 'appointments',
-        element: <Navigate to="/admin/patients" replace />,
+        element: <Navigate to="/admin/appointments" replace />,
       },
       {
         path: 'specialties',
@@ -112,9 +109,9 @@ const routes = [
   },
 ];
 
-function App() {
-  const router = createBrowserRouter(routes);
+const router = createBrowserRouter(routes);
 
+function App() {
   return (
     <AuthProvider>
       <RouterProvider router={router} />

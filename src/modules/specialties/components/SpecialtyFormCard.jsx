@@ -1,19 +1,55 @@
+import { useForm } from 'react-hook-form';
 import PageHeader from '../../shared/components/PageHeader';
 import FormField from '../../shared/components/FormField';
+import Input from '../../shared/components/Input';
+import Button from '../../shared/components/Button';
 
-function SpecialtyFormCard({ form, error, onChange, onSubmit, onCancel }) {
+const trimmedLength = (value) => String(value ?? '').trim().length;
+
+// Reglas de React Hook Form alineadas con las validaciones de SpecialityService (backend).
+const RULES = {
+  name: {
+    validate: (value) =>
+      (trimmedLength(value) >= 3 && trimmedLength(value) <= 100) ||
+      'El nombre es obligatorio y debe tener entre 3 y 100 caracteres.',
+  },
+  description: {
+    validate: (value) =>
+      (trimmedLength(value) >= 10 && trimmedLength(value) <= 100) ||
+      'La descripción es obligatoria y debe tener entre 10 y 100 caracteres.',
+  },
+};
+
+function SpecialtyFormCard({
+  defaultValues,
+  error,
+  isEditing = false,
+  saving = false,
+  onSubmit,
+  onCancel,
+}) {
+  const {
+    register,
+    handleSubmit,
+    watch,
+    formState: { errors },
+  } = useForm({ defaultValues, mode: 'onTouched' });
+  const descriptionLength = trimmedLength(watch('description'));
+
   return (
     <div>
       <PageHeader
         breadcrumb={{
           parentLabel: 'Especialidades',
           onParentClick: onCancel,
-          currentLabel: 'Agregar Nueva Especialidad',
+          currentLabel: isEditing
+            ? 'Editar Especialidad'
+            : 'Agregar Nueva Especialidad',
         }}
       />
 
-      <h1 className="text-base font-bold text-[#133B5C] mt-2">
-        Registrar Nueva Especialidad
+      <h1 className="text-base font-bold text-med-primary-900 mt-2">
+        {isEditing ? 'Editar Especialidad' : 'Registrar Nueva Especialidad'}
       </h1>
       <p className="text-xs text-slate-600 mt-0.5 mb-5">
         Complete la información técnica y administrativa para dar de alta una
@@ -21,11 +57,15 @@ function SpecialtyFormCard({ form, error, onChange, onSubmit, onCancel }) {
       </p>
 
       <form
-        onSubmit={onSubmit}
-        className="max-w-3xl bg-white rounded-lg border border-slate-200 p-6 shadow-sm space-y-5"
+        onSubmit={handleSubmit(onSubmit)}
+        noValidate
+        className="max-w-3xl bg-white rounded-lg border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5"
       >
         {error && (
-          <div className="p-3 bg-red-50 border border-red-200 rounded-md text-xs text-red-600">
+          <div
+            role="alert"
+            className="p-3 bg-red-50 border border-red-200 rounded-md text-xs text-red-600"
+          >
             {error}
           </div>
         )}
@@ -33,69 +73,52 @@ function SpecialtyFormCard({ form, error, onChange, onSubmit, onCancel }) {
         <FormField
           label="Nombre de la Especialidad"
           labelClassName="text-xs font-semibold text-slate-700 mb-1.5 block"
+          error={errors.name?.message}
         >
-          <input
-            required
-            minLength={3}
+          <Input
+            aria-label="Nombre de la Especialidad"
             maxLength={100}
-            value={form.name}
             placeholder="Ej. Cardiología Intervencionista"
-            onChange={(event) =>
-              onChange({ ...form, name: event.target.value })
-            }
-            className="w-full border border-slate-200 rounded-md px-3.5 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-[#133B5C]"
+            invalid={Boolean(errors.name)}
+            className="px-3.5 py-2"
+            {...register('name', RULES.name)}
           />
         </FormField>
 
         <FormField
           label="Descripción"
           labelClassName="text-xs font-semibold text-slate-700 mb-1.5 block"
+          error={errors.description?.message}
         >
-          <textarea
-            required
+          <Input
+            as="textarea"
+            aria-label="Descripción"
             rows={5}
-            minLength={10}
-            maxLength={100}
-            value={form.description}
             placeholder="Detalle el alcance de la especialidad, procedimientos principales y requisitos de derivación..."
-            onChange={(event) =>
-              onChange({ ...form, description: event.target.value })
-            }
-            className="w-full border border-slate-200 rounded-md px-3.5 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-[#133B5C]"
+            invalid={Boolean(errors.description)}
+            className="px-3.5 py-2"
+            {...register('description', RULES.description)}
           />
-        </FormField>
-
-        <FormField
-          label="Estado inicial"
-          labelClassName="text-xs font-semibold text-slate-700 mb-1.5 block"
-        >
-          <select
-            defaultValue="active"
-            className="w-full border border-slate-200 rounded-md px-3.5 py-2 text-xs text-slate-800 bg-white focus:outline-none focus:ring-1 focus:ring-[#133B5C]"
+          <p
+            className={`text-[11px] mt-1 text-right ${
+              descriptionLength > 100 ? 'text-red-500' : 'text-slate-400'
+            }`}
           >
-            <option value="active">
-              Activo - Disponible para programación
-            </option>
-          </select>
+            {descriptionLength}/100 caracteres (mínimo 10)
+          </p>
         </FormField>
 
         <div className="border-t border-slate-100 pt-5 flex justify-end gap-3">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="border border-[#133B5C]/50 text-[#133B5C] px-5 py-2 rounded-md text-xs font-semibold hover:bg-slate-50 transition"
-          >
+          <Button variant="secondary" className="text-xs" onClick={onCancel}>
             Cancelar
-          </button>
-          <button
-            type="submit"
-            className="bg-[#133B5C] hover:bg-[#0F2E49] text-white px-5 py-2 rounded-md text-xs font-semibold flex items-center gap-2 transition"
-          >
+          </Button>
+          <Button type="submit" disabled={saving} className="text-xs">
             <svg
               className="w-4 h-4"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
+              aria-hidden="true"
             >
               <path
                 strokeLinecap="round"
@@ -104,8 +127,8 @@ function SpecialtyFormCard({ form, error, onChange, onSubmit, onCancel }) {
                 d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
               />
             </svg>
-            <span>Guardar Especialidad</span>
-          </button>
+            <span>{saving ? 'Guardando...' : 'Guardar Especialidad'}</span>
+          </Button>
         </div>
       </form>
     </div>

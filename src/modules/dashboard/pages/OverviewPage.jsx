@@ -1,105 +1,29 @@
-import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getAppointmentsByDate } from '../../appointments/services/appointmentsApi';
-import { getApiError } from '../../shared/api/apiError';
-import { getDoctors } from '../../doctors/services/doctorsApi';
-import { getSpecialties } from '../../specialties/services/specialtiesApi';
+import { useOverview } from '../hook/useOverview';
+import Button from '../../shared/components/Button';
 import PageHeader from '../../shared/components/PageHeader';
 import MetricCard from '../../shared/components/MetricCard';
 import DataTableCard from '../../shared/components/DataTableCard';
 import SearchInput from '../../shared/components/SearchInput';
 import DoctorAvatar from '../../shared/components/DoctorAvatar';
-import StatusBadge from '../../shared/components/StatusBadge';
-import { usePagination } from '../../shared/hooks/usePagination';
-import { getTodayIsoLocal } from '../../shared/utils/dateUtils';
 
 const TABLE_COLUMNS = [
   { key: 'name', label: 'NOMBRE DEL DOCTOR' },
   { key: 'specialty', label: 'ESPECIALIDAD' },
-  { key: 'status', label: 'ESTADO DE DISPONIBILIDAD' },
   { key: 'actions', label: 'ACCIONES', align: 'right' },
 ];
 
 function OverviewPage() {
   const navigate = useNavigate();
-  const [doctors, setDoctors] = useState([]);
-  const [doctorsTotal, setDoctorsTotal] = useState(0);
-  const [specialtiesCount, setSpecialtiesCount] = useState(0);
-  const [appointmentsToday, setAppointmentsToday] = useState(0);
-  const [search, setSearch] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    const loadOverview = async () => {
-      try {
-        const [doctorResult, specialtyResult, appointmentResult] =
-          await Promise.all([
-            getDoctors({ pageSize: 100, pageIndex: 1 }),
-            getSpecialties({ pageSize: 100, pageIndex: 1 }),
-            getAppointmentsByDate({
-              date: getTodayIsoLocal(),
-              pageSize: 100,
-              pageIndex: 1,
-            }),
-          ]);
-
-        const doctorItems = Array.isArray(doctorResult)
-          ? doctorResult
-          : Array.isArray(doctorResult?.data)
-            ? doctorResult.data
-            : [];
-        const specialtyItems = Array.isArray(specialtyResult)
-          ? specialtyResult
-          : Array.isArray(specialtyResult?.data)
-            ? specialtyResult.data
-            : [];
-        const appointmentItems = Array.isArray(appointmentResult)
-          ? appointmentResult
-          : Array.isArray(appointmentResult?.data)
-            ? appointmentResult.data
-            : [];
-
-        const bookedAppointments = appointmentItems.filter(
-          (item) =>
-            (item.appointmentsStatus || item.status || 'BOOKED') === 'BOOKED'
-        );
-
-        setDoctors(doctorItems);
-        setDoctorsTotal(doctorResult?.total ?? doctorItems.length);
-        setSpecialtiesCount(specialtyResult?.total ?? specialtyItems.length);
-        setAppointmentsToday(
-          appointmentItems.length > 0
-            ? bookedAppointments.length
-            : (appointmentResult?.total ?? 0)
-        );
-      } catch (requestError) {
-        setError(getApiError(requestError).message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadOverview();
-  }, []);
-
-  const filteredDoctors = useMemo(
-    () =>
-      doctors.filter((doctor) =>
-        (doctor.name || '').toLowerCase().includes(search.toLowerCase())
-      ),
-    [doctors, search]
-  );
-
   const {
-    currentPage,
-    totalPages,
-    paginatedItems: visibleDoctors,
-    totalItems,
-    pageSize,
-    setCurrentPage,
-    handlePageChange,
-  } = usePagination(filteredDoctors, 3);
+    metrics,
+    visibleDoctors,
+    search,
+    loading,
+    error,
+    pagination,
+    handleSearchChange,
+  } = useOverview(3);
 
   return (
     <div>
@@ -108,31 +32,29 @@ function OverviewPage() {
         subtitle="Configure el personal médico y las especialidades del departamento."
         actions={
           <>
-            <button
-              type="button"
+            <Button
+              className="text-xs"
               onClick={() => navigate('/admin/doctors?action=create')}
-              className="bg-[#133B5C] hover:bg-[#0F2E49] text-white font-semibold px-4 py-2.5 rounded-lg text-xs transition"
             >
               + Agregar Nuevo Doctor
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="secondary"
+              className="text-xs"
               onClick={() => navigate('/admin/specialties?action=create')}
-              className="bg-white border border-[#133B5C] text-[#133B5C] hover:bg-slate-50 font-semibold px-4 py-2.5 rounded-lg text-xs transition"
             >
               + Agregar Nueva Especialidad
-            </button>
+            </Button>
           </>
         }
       />
 
-      {/* Fila de 3 Tarjetas de Métricas */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <MetricCard
-          badgeText="+4 este mes"
+          badgeText="Activos"
           badgeVariant="success"
           label="DOCTORES ACTIVOS"
-          value={doctorsTotal}
+          value={metrics.doctorsTotal}
           loading={loading}
           icon={
             <svg
@@ -152,10 +74,8 @@ function OverviewPage() {
         />
 
         <MetricCard
-          badgeText="Estable"
-          badgeVariant="neutral"
           label="ESPECIALIDADES ACTIVAS"
-          value={specialtiesCount}
+          value={metrics.specialtiesCount}
           loading={loading}
           icon={
             <svg
@@ -178,7 +98,7 @@ function OverviewPage() {
           badgeText="Hoy"
           badgeVariant="info"
           label="TURNOS CONFIRMADOS PARA HOY"
-          value={appointmentsToday}
+          value={metrics.appointmentsToday}
           loading={loading}
           icon={
             <svg
@@ -199,12 +119,14 @@ function OverviewPage() {
       </div>
 
       {error && (
-        <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-600">
+        <div
+          role="alert"
+          className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-600"
+        >
           {error}
         </div>
       )}
 
-      {/* Directorio de Profesionales Médicos */}
       <DataTableCard
         title="Directorio de Profesionales Médicos"
         headerActions={
@@ -212,24 +134,15 @@ function OverviewPage() {
             value={search}
             placeholder="Buscar por nombre..."
             className="w-full sm:w-64"
-            inputClassName="bg-[#F4F7F9] py-1.5"
-            onChange={(value) => {
-              setSearch(value);
-              setCurrentPage(1);
-            }}
+            inputClassName="bg-med-bg py-1.5"
+            onChange={handleSearchChange}
           />
         }
         columns={TABLE_COLUMNS}
         loading={loading}
         emptyText="No hay médicos para mostrar."
         itemCount={visibleDoctors.length}
-        pagination={{
-          currentPage,
-          totalPages,
-          totalItems,
-          pageSize,
-          onPageChange: handlePageChange,
-        }}
+        pagination={pagination}
       >
         {visibleDoctors.map((doctor) => (
           <tr
@@ -239,25 +152,23 @@ function OverviewPage() {
             <td className="px-6 py-4">
               <div className="flex items-center gap-3">
                 <DoctorAvatar variant="circle" size="sm" showStatus={false} />
-                <span className="font-bold text-[#133B5C] text-xs">
+                <span className="font-bold text-med-primary-900 text-xs">
                   {doctor.name}
                 </span>
               </div>
             </td>
             <td className="px-6 py-4 text-xs text-slate-600">
-              {doctor.specialty?.name || doctor.specialty || 'Sin especialidad'}
-            </td>
-            <td className="px-6 py-4">
-              <StatusBadge status="ACTIVO" label="Activo" />
+              {doctor.specialty?.name || 'Sin especialidad'}
             </td>
             <td className="px-6 py-4 text-right">
-              <button
-                type="button"
+              <Button
+                variant="link"
+                size="none"
+                className="text-xs"
                 onClick={() => navigate('/admin/doctors')}
-                className="text-[#133B5C] font-bold text-xs hover:underline"
               >
                 Ver Detalle
-              </button>
+              </Button>
             </td>
           </tr>
         ))}
