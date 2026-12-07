@@ -29,3 +29,10 @@ export async function getDoctorAvailabilities(doctorId) {
 
   return Array.isArray(response.data) ? response.data : [];
 }
+
+// GET /api/availabilities/doctor → disponibilidad del mes en curso del médico autenticado.
+export async function getMyAvailabilities() {
+  const response = await instance.get('/api/availabilities/doctor');
+
+  return Array.isArray(response.data) ? response.data : [];
+}

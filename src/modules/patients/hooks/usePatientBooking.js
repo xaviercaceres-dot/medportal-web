@@ -46,14 +46,6 @@ export function usePatientBooking() {
     formState: { errors },
   } = useForm({ defaultValues: { reason: '' }, mode: 'onTouched' });
 
-  // Al cargar el catálogo se preselecciona el primer médico y se muestran sus turnos.
-  useEffect(() => {
-    if (doctors.length === 0) return;
-
-    setDoctorId(doctors[0].id);
-    startWeek(doctors[0].id);
-  }, [doctors, startWeek]);
-
   const filteredDoctors = useMemo(
     () =>
       specialtyId

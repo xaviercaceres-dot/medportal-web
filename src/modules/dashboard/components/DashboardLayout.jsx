@@ -3,7 +3,99 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import useAuth from '../../auth/hook/useAuth';
 import IconButton from '../../shared/components/IconButton';
 
-function DashboardLayout() {
+const DEFAULT_ADMIN_NAV_ITEMS = [
+  {
+    to: '/admin/home',
+    label: 'Tablero',
+    isActiveMatch: (pathname) => pathname.startsWith('/admin/home'),
+    icon: (
+      <svg
+        className="w-5 h-5 shrink-0"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="1.75"
+          d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
+        />
+      </svg>
+    ),
+  },
+  {
+    to: '/admin/doctors',
+    label: 'Doctores',
+    isActiveMatch: (pathname) =>
+      pathname.startsWith('/admin/doctors') ||
+      pathname.startsWith('/admin/availability'),
+    icon: (
+      <svg
+        className="w-5 h-5 shrink-0"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="1.75"
+          d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+        />
+      </svg>
+    ),
+  },
+  {
+    to: '/admin/specialties',
+    label: 'Especialidades',
+    isActiveMatch: (pathname) => pathname.startsWith('/admin/specialties'),
+    icon: (
+      <svg
+        className="w-5 h-5 shrink-0"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="1.75"
+          d="M9 12h6m-3-3v6m-7 5h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+        />
+      </svg>
+    ),
+  },
+  {
+    to: '/admin/appointments',
+    label: 'Búsqueda de Citas',
+    isActiveMatch: (pathname) => pathname.startsWith('/admin/appointments'),
+    icon: (
+      <svg
+        className="w-5 h-5 shrink-0"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="1.75"
+          d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+        />
+      </svg>
+    ),
+  },
+];
+
+function DashboardLayout({
+  title = 'Admin Portal',
+  subtitle = 'Healthcare Management',
+  navItems = DEFAULT_ADMIN_NAV_ITEMS,
+  logoutRedirect = '/admin/login',
+  roleLabel = 'Administrador',
+  avatarInitials = 'AD',
+}) {
   const [openMobileMenu, setOpenMobileMenu] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -11,93 +103,8 @@ function DashboardLayout() {
 
   const handleLogout = async () => {
     await signout();
-    navigate('/admin/login');
+    navigate(logoutRedirect);
   };
-
-  const navItems = [
-    {
-      to: '/admin/home',
-      label: 'Tablero',
-      isActiveMatch: (pathname) => pathname.startsWith('/admin/home'),
-      icon: (
-        <svg
-          className="w-5 h-5 shrink-0"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="1.75"
-            d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
-          />
-        </svg>
-      ),
-    },
-    {
-      to: '/admin/doctors',
-      label: 'Doctores',
-      isActiveMatch: (pathname) =>
-        pathname.startsWith('/admin/doctors') ||
-        pathname.startsWith('/admin/availability'),
-      icon: (
-        <svg
-          className="w-5 h-5 shrink-0"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="1.75"
-            d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
-          />
-        </svg>
-      ),
-    },
-    {
-      to: '/admin/specialties',
-      label: 'Especialidades',
-      isActiveMatch: (pathname) => pathname.startsWith('/admin/specialties'),
-      icon: (
-        <svg
-          className="w-5 h-5 shrink-0"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="1.75"
-            d="M9 12h6m-3-3v6m-7 5h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-          />
-        </svg>
-      ),
-    },
-    {
-      to: '/admin/appointments',
-      label: 'Búsqueda de Citas',
-      isActiveMatch: (pathname) => pathname.startsWith('/admin/appointments'),
-      icon: (
-        <svg
-          className="w-5 h-5 shrink-0"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="1.75"
-            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-          />
-        </svg>
-      ),
-    },
-  ];
 
   return (
     <div className="min-h-screen bg-med-bg flex">
@@ -111,11 +118,9 @@ function DashboardLayout() {
           {/* 1. Cabecera del Sidebar */}
           <div className="p-6 border-b border-slate-100">
             <h2 className="text-lg font-bold text-med-primary-900 leading-tight">
-              Admin Portal
+              {title}
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Healthcare Management
-            </p>
+            <p className="text-xs text-slate-400 mt-0.5">{subtitle}</p>
           </div>
 
           {/* 2. Menú de Navegación */}
@@ -167,14 +172,14 @@ function DashboardLayout() {
 
           <div className="border-t border-slate-100" />
 
-          {/* Bloque de Perfil Admin */}
+          {/* Bloque de Perfil */}
           <div className="flex items-center gap-3 px-2 pt-1">
             <div className="w-9 h-9 rounded-full bg-med-primary-100 text-med-primary-900 font-bold text-xs flex items-center justify-center shrink-0">
-              AD
+              {avatarInitials}
             </div>
             <div className="overflow-hidden">
               <p className="text-xs font-bold text-slate-800 truncate">
-                Administrador
+                {roleLabel}
               </p>
               <p className="text-[11px] text-slate-400 truncate">{email}</p>
             </div>
@@ -195,10 +200,8 @@ function DashboardLayout() {
         {/* Topbar móvil */}
         <header className="sm:hidden bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-bold text-med-primary-900">
-              Admin Portal
-            </h2>
-            <p className="text-[10px] text-slate-400">Healthcare Management</p>
+            <h2 className="text-sm font-bold text-med-primary-900">{title}</h2>
+            <p className="text-[10px] text-slate-400">{subtitle}</p>
           </div>
           <IconButton
             variant="menu"

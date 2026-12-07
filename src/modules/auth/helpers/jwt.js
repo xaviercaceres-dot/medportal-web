@@ -29,10 +29,15 @@ export function getTokenClaims(token) {
   const rawRole = ROLE_CLAIMS.map((claim) => payload[claim]).find(Boolean);
   const role = Array.isArray(rawRole) ? rawRole.find(isKnownRole) : rawRole;
   const dni = Number(payload.dni);
+  const doctorId =
+    typeof payload.doctorId === 'string' && payload.doctorId.trim() !== ''
+      ? payload.doctorId.trim()
+      : null;
 
   return {
     role: role ?? null,
     dni: Number.isInteger(dni) && dni > 0 ? dni : null,
+    doctorId,
     exp: typeof payload.exp === 'number' ? payload.exp : null,
   };
 }

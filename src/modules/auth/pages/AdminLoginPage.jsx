@@ -40,14 +40,22 @@ function AdminLoginPage() {
           <span className="text-med-primary-600 shrink-0 mt-0.5">
             <ShieldIcon className="w-5 h-5" />
           </span>
-          <p className="text-xs text-med-text-sub leading-relaxed">
-            <strong className="text-med-text-main font-semibold">
-              Solo Acceso Seguro:
-            </strong>{' '}
-            Este sistema es para personal médico autorizado. Los intentos de
-            acceso no autorizados son registrados y monitoreados para su
-            cumplimiento.
-          </p>
+          <div className="text-xs text-med-text-sub leading-relaxed space-y-2">
+            <p>
+              <strong className="text-med-text-main font-semibold">
+                Solo Acceso Seguro:
+              </strong>{' '}
+              Este sistema es para personal médico autorizado. Los intentos de
+              acceso no autorizados son registrados y monitoreados para su
+              cumplimiento.
+            </p>
+            <Link
+              to="/doctor/login"
+              className="inline-block font-semibold text-med-primary-900 hover:underline"
+            >
+              ¿Sos médico? Ingresá al Portal Médico →
+            </Link>
+          </div>
         </div>
       }
       bottomLink={
