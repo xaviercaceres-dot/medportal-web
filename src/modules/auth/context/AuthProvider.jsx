@@ -7,6 +7,7 @@ import {
 } from 'react';
 import { loginAdmin } from '../services/adminLogin';
 import { loginPatient } from '../services/patientLogin';
+import { doctorLogin } from '../services/doctorLogin';
 import { logout } from '../services/logout';
 import { isKnownRole, ROLES } from '../helpers/roles';
 import { getTokenClaims, isTokenExpired } from '../helpers/jwt';
@@ -28,7 +29,14 @@ function buildSession(token, email = null) {
     return null;
   }
 
-  return { token, role: claims.role, dni: claims.dni, exp: claims.exp, email };
+  return {
+    token,
+    role: claims.role,
+    dni: claims.dni,
+    doctorId: claims.doctorId,
+    exp: claims.exp,
+    email,
+  };
 }
 
 function readSession() {
@@ -130,17 +138,35 @@ function AuthProvider({ children }) {
     [startSession]
   );
 
+  const signinDoctor = useCallback(
+    async (email, licenseNumber) => {
+      const { data } = await doctorLogin(email, licenseNumber);
+
+      startSession(
+        data.token,
+        email,
+        ROLES.DOCTOR,
+        'La cuenta ingresada no corresponde a un médico.'
+      );
+
+      return data;
+    },
+    [startSession]
+  );
+
   const contextValue = useMemo(
     () => ({
       isAuthenticated: Boolean(session),
       role: session?.role ?? null,
       dni: session?.dni ?? null,
       email: session?.email ?? null,
+      doctorId: session?.doctorId ?? null,
       signinAdmin,
       signinPatient,
+      signinDoctor,
       signout,
     }),
-    [session, signinAdmin, signinPatient, signout]
+    [session, signinAdmin, signinPatient, signinDoctor, signout]
   );
 
   return (
