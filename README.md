@@ -44,7 +44,10 @@ npm run build         # genera la carpeta dist para producción
 | Rol           | Pantalla de acceso | Credenciales                                                                                 |
 | ------------- | ------------------ | -------------------------------------------------------------------------------------------- |
 | Paciente      | `/login`           | Email + DNI (7 u 8 dígitos). Si es el primer ingreso, el backend registra al paciente.       |
+| Médico        | `/doctor/login`    | Email + matrícula profesional.                                                               |
 | Administrador | `/admin/login`     | Email + contraseña del administrador inicial (`Admin:Email` / `Admin:Password` del backend). |
+
+Desde las pantallas de acceso también se puede cambiar al portal correspondiente.
 
 En `sessionStorage` solo se guarda el token JWT (y el email, para mostrarlo). El rol, el DNI del
 paciente y el vencimiento se leen de los claims del token; si el token venció o tiene un rol
@@ -56,13 +59,53 @@ login correspondiente y con otro rol redirige al inicio de ese rol.
 
 ## Funcionalidades
 
-**Administrador** (`/admin/...`): tablero con métricas, listado/alta/edición/baja lógica de
-médicos y especialidades, configuración de disponibilidad horaria (genera turnos de 30 minutos
-hasta fin de mes), turnos del día y búsqueda combinada de citas (`/admin/appointments`) por especialidad, médico, DNI y
-fecha.
+### Paciente
 
-**Paciente** (`/` y `/appointments`): reserva de turnos (especialidad → médico → horario →
-motivo → confirmación), listado de turnos activos y cancelación.
+- Inicio de sesión con email y DNI.
+- Reserva de turnos siguiendo el flujo especialidad → médico → día y horario → motivo.
+- Navegación semanal entre turnos disponibles.
+- Confirmación de la cita y visualización del resumen seleccionado.
+- Consulta de las citas reservadas en `/appointments`.
+- Cancelación de citas confirmadas mediante un diálogo de confirmación.
+
+### Médico
+
+- Inicio de sesión con email y matrícula profesional.
+- Visualización de los turnos asignados en `/doctor/home`.
+- Filtrado de la agenda por fecha y estado:
+  confirmado, completado, cancelado o ausente.
+- Paginación de la agenda de pacientes.
+- Configuración de la disponibilidad horaria en `/doctor/availability`.
+- Alta o actualización de los días y rangos de atención del mes en curso.
+- Generación automática de turnos de 30 minutos desde hoy hasta fin de mes.
+
+### Administrador
+
+- Tablero general con métricas de médicos activos, especialidades activas y turnos confirmados
+  para hoy.
+- Alta, edición y baja lógica de médicos y especialidades.
+- Directorio de profesionales con búsqueda y paginación.
+- Configuración de disponibilidad horaria para los médicos.
+- Consulta de citas del día.
+- Búsqueda combinada de citas por especialidad, médico, DNI y fecha.
+- Resultados paginados con datos del paciente, profesional, especialidad, fecha y estado.
+
+Las rutas privadas verifican el rol almacenado en el JWT. Un usuario autenticado no puede
+acceder al área correspondiente a otro rol.
+
+## Rutas principales
+
+| Portal        | Ruta                   | Contenido                         |
+| ------------- | ---------------------- | --------------------------------- |
+| Paciente      | `/`                    | Reserva de turnos                 |
+| Paciente      | `/appointments`        | Turnos reservados y cancelación   |
+| Médico        | `/doctor/home`         | Agenda de turnos                  |
+| Médico        | `/doctor/availability` | Configuración de disponibilidad   |
+| Administrador | `/admin/home`          | Tablero y métricas                |
+| Administrador | `/admin/doctors`       | Gestión de médicos                |
+| Administrador | `/admin/specialties`   | Gestión de especialidades         |
+| Administrador | `/admin/availability`  | Disponibilidad horaria de médicos |
+| Administrador | `/admin/appointments`  | Búsqueda y seguimiento de citas   |
 
 ## Estructura (Screaming Architecture)
 
@@ -77,13 +120,13 @@ src/
     │   ├── context/        # AuthProvider (Context API)
     │   ├── helpers/        # roles, lectura del JWT y reglas de validación
     │   ├── hook/           # useAuth
-    │   ├── pages/          # AdminLoginPage, PatientLoginPage
-    │   └── services/       # llamadas a /api/auth
+    │   ├── pages/          # AdminLoginPage, DoctorLoginPage, PatientLoginPage
+    │   └── services/       # llamadas a /api/auth, incluyendo login por rol
     ├── dashboard/          # layout del administrador y tablero
     ├── doctors/            # médicos
     ├── specialties/        # especialidades
     ├── availability/       # disponibilidad horaria
-    ├── appointments/       # búsqueda de citas (administrador) y servicios de citas
+    ├── appointments/       # agenda médica y búsqueda de citas
     ├── patients/           # portal del paciente: layout, reserva (PatientHome) y sus turnos
     └── shared/             # cliente Axios, errores, componentes base (Button, IconButton,
                             # Input, Card, Modal, ConfirmDialog, DataTableCard...), hooks
