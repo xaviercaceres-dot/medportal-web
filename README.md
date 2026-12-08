@@ -4,6 +4,8 @@ Frontend del Sistema de Turnos Médicos (UTN FRT). Aplicación SPA hecha con **R
 **React Router**, **React Hook Form**, **Axios** y **Tailwind CSS**, que consume la API REST
 `Dsw2026Tpi.Api` (ASP.NET Core).
 
+🔗 **Repositorio del Backend (API REST):** [Ver código en ASP.NET Core](https://github.com/xaviercaceres-dot/medportal-api)
+
 ## Requisitos
 
 - Node.js 20 o superior y npm.
