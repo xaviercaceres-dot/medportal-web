@@ -1,5 +1,7 @@
 # MedPortal — Frontend del TPI (Desarrollo de Software 2026)
 
+### Integrantes del grupo: Caceres Xavier, Nicolas Quintero, Amado Maximiliano
+
 Frontend del Sistema de Turnos Médicos (UTN FRT). Aplicación SPA hecha con **React + Vite**,
 **React Router**, **React Hook Form**, **Axios** y **Tailwind CSS**, que consume la API REST
 `Dsw2026Tpi.Api` (ASP.NET Core).
