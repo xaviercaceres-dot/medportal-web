@@ -2,14 +2,20 @@ import { instance } from '../../shared/api/axiosInstance';
 import { normalizePage } from '../../shared/api/pagination';
 
 // Cuerpo esperado por el backend (DoctorModel.Request): { name, licenseNumber, specialtyId }.
-function toDoctorRequest(payload = {}) {
+function toDoctorRequest(payload = {}, { includeEmail = false } = {}) {
   const license = (payload.licenseNumber ?? '').trim();
 
-  return {
+  const body = {
     name: (payload.name ?? '').trim(),
     licenseNumber: license === '' ? null : license,
     specialtyId: payload.specialtyId,
   };
+
+  if (includeEmail) {
+    body.email = (payload.email ?? '').trim();
+  }
+
+  return body;
 }
 
 // GET /api/doctors?pageSize=&pageIndex=&name= (name: entre 3 y 100 caracteres).
