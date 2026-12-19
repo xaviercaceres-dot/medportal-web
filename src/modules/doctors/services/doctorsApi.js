@@ -34,7 +34,7 @@ export async function getDoctors(params = {}) {
 export async function createDoctor(payload) {
   const response = await instance.post(
     '/api/doctors',
-    toDoctorRequest(payload)
+    toDoctorRequest(payload, { includeEmail: true })
   );
 
   return response.data;
