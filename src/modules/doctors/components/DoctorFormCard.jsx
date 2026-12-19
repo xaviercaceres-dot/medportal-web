@@ -7,7 +7,6 @@ import Button from '../../shared/components/Button';
 
 const trimmedLength = (value) => String(value ?? '').trim().length;
 
-// Reglas de React Hook Form alineadas con las validaciones de DoctorService (backend).
 const RULES = {
   name: {
     validate: (value) =>
@@ -24,6 +23,15 @@ const RULES = {
     },
   },
   specialtyId: { required: 'Seleccioná una especialidad.' },
+  email: {
+    validate: {
+      required: (value) =>
+        trimmedLength(value) > 0 || 'El correo electrónico es obligatorio.',
+      pattern: (value) =>
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value ?? '').trim()) ||
+        'El correo electrónico no tiene un formato válido.',
+    },
+  },
 };
 
 function DoctorFormCard({
@@ -130,6 +138,38 @@ function DoctorFormCard({
               {...register('name', RULES.name)}
             />
           </FormField>
+
+          {!isEditing && (
+            <FormField
+              label="Correo Electrónico"
+              error={errors.email?.message}
+              icon={
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                  />
+                </svg>
+              }
+            >
+              <Input
+                type="email"
+                aria-label="Correo Electrónico"
+                placeholder="Ej: doctor@clinica.com"
+                invalid={Boolean(errors.email)}
+                className="pl-9 pr-4 py-2.5"
+                {...register('email', RULES.email)}
+              />
+            </FormField>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormField

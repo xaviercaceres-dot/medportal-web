@@ -9,7 +9,7 @@ import { getSpecialties } from '../../specialties/services/specialtiesApi';
 import { getApiError } from '../../shared/api/apiError';
 import { useCrudList } from '../../shared/hooks/useCrudList';
 
-const EMPTY_FORM = { name: '', licenseNumber: '', specialtyId: '' };
+const EMPTY_FORM = { name: '', email: '', licenseNumber: '', specialtyId: '' };
 const MESSAGES = {
   created: 'Médico registrado correctamente.',
   updated: 'Médico actualizado correctamente.',
