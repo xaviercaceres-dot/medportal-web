@@ -27,14 +27,24 @@ instance.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       sessionStorage.clear();
-      const isAdminPath = window.location.pathname.startsWith('/admin');
+      const { pathname } = window.location;
+      const isAdminPath = pathname.startsWith('/admin');
+      const isDoctorPath = pathname.startsWith('/doctor');
       const isPublicPath =
-        window.location.pathname === '/login' ||
-        window.location.pathname === '/admin/login';
+        pathname === '/login' ||
+        pathname === '/admin/login' ||
+        pathname === '/doctor/login';
 
       if (!isPublicPath && !redirectingToLogin) {
         redirectingToLogin = true;
-        window.location.href = isAdminPath ? '/admin/login' : '/login';
+
+        if (isAdminPath) {
+          window.location.href = '/admin/login';
+        } else if (isDoctorPath) {
+          window.location.href = '/doctor/login';
+        } else {
+          window.location.href = '/login';
+        }
       }
     }
 

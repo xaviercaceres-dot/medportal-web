@@ -166,7 +166,10 @@ function AppointmentSearchFilters({
             label={`Filtro Activo: Fecha ${values.date}`}
           />
         )}
-        {(query || values.specialtyId || values.doctorId) && (
+        {(query ||
+          values.specialtyId ||
+          values.doctorId ||
+          values.date !== defaultValues.date) && (
           <Button
             variant="link"
             size="none"

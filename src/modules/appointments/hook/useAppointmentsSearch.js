@@ -46,7 +46,8 @@ export function useAppointmentsSearch() {
     pageIndex: 1,
     pageSize: PAGE_SIZE,
   });
-  const [error, setError] = useState('');
+  const [catalogError, setCatalogError] = useState('');
+  const [searchError, setSearchError] = useState('');
   const [loading, setLoading] = useState(false);
 
   const latestRequestId = useRef(0);
@@ -68,7 +69,7 @@ export function useAppointmentsSearch() {
     const requestId = ++latestRequestId.current;
 
     if (!hasBackendFilter) {
-      setError(
+      setSearchError(
         'Para buscar, seleccioná al menos una fecha, una especialidad o un doctor, o ingresá un DNI de 7 u 8 dígitos.'
       );
       setResult({ data: [], total: 0, pageIndex: 1, pageSize: PAGE_SIZE });
@@ -78,7 +79,7 @@ export function useAppointmentsSearch() {
     }
 
     setLoading(true);
-    setError('');
+    setSearchError('');
 
     // Turnos del día si solo hay fecha; si no, búsqueda combinada (ambos endpoints del enunciado).
     const onlyDate = hasDate && !hasSpecialty && !hasDoctor && !isValidDni;
@@ -116,7 +117,8 @@ export function useAppointmentsSearch() {
     } catch (requestError) {
       if (requestId !== latestRequestId.current) return;
 
-      setError(getApiError(requestError).message);
+      setResult({ data: [], total: 0, pageIndex: 1, pageSize: PAGE_SIZE });
+      setSearchError(getApiError(requestError).message);
     } finally {
       if (requestId === latestRequestId.current) {
         setLoading(false);
@@ -136,9 +138,10 @@ export function useAppointmentsSearch() {
 
         setSpecialties(specialtyData.data);
         setDoctors(doctorData.data);
+        setCatalogError('');
       })
       .catch((requestError) => {
-        if (isMounted) setError(getApiError(requestError).message);
+        if (isMounted) setCatalogError(getApiError(requestError).message);
       });
 
     executeSearch(appliedFilters.current, 1);
@@ -170,7 +173,7 @@ export function useAppointmentsSearch() {
     doctors,
     initialFilters,
     appointments: result.data,
-    error,
+    error: catalogError || searchError,
     loading,
     pagination: {
       currentPage: result.pageIndex,

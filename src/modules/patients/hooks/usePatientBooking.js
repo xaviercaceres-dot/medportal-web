@@ -70,7 +70,7 @@ export function usePatientBooking() {
   const handleSpecialtyChange = (nextSpecId) => {
     const matchingDocs = nextSpecId
       ? doctors.filter((doc) => matchesSpecialty(doc, nextSpecId))
-      : doctors;
+      : [];
     const nextDocId = matchingDocs[0]?.id || '';
 
     setSpecialtyId(nextSpecId);

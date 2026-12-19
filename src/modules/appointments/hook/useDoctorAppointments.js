@@ -34,6 +34,7 @@ export function useDoctorAppointments() {
       setResult(page);
     } catch (requestError) {
       if (requestId !== latestRequestId.current) return;
+      setResult({ data: [], total: 0, pageIndex: 1, pageSize: PAGE_SIZE });
       setError(getApiError(requestError).message);
     } finally {
       if (requestId === latestRequestId.current) {
