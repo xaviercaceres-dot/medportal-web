@@ -1,7 +1,5 @@
 # AGENTS.md — Frontend (Sistema de Turnos React + Vite)
 
-# AGENTS.md — Frontend (Sistema de Turnos React + Vite)
-
 ## 1. Flujo de trabajo obligatorio (Modo Mentor + Control)
 
 - **Plan primero, código después:** Antes de crear o modificar archivos, presentá un plan breve con:
