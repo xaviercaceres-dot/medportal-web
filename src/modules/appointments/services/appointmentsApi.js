@@ -59,3 +59,22 @@ export async function searchAppointments(params = {}) {
 
   return normalizePage(response.data, queryParams);
 }
+
+// GET /api/appointments/doctor?date=&status= — turnos paginados del médico autenticado.
+export async function getDoctorAppointments(params = {}) {
+  const queryParams = {
+    pageSize: params.pageSize ?? 10,
+    pageIndex: params.pageIndex ?? 1,
+  };
+
+  ['date', 'status'].forEach((key) => {
+    const value = String(params[key] ?? '').trim();
+    if (value !== '') queryParams[key] = value;
+  });
+
+  const response = await instance.get('/api/appointments/doctor', {
+    params: queryParams,
+  });
+
+  return normalizePage(response.data, queryParams);
+}
