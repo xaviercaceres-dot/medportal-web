@@ -58,7 +58,7 @@ jobs:
           scanners: 'vuln'
           severity: 'HIGH,CRITICAL'
           ignore-unfixed: true
-          exit-code: '0'
+          exit-code: '1'
 
   container-scan:
     name: Container Scan (Trivy)
@@ -79,4 +79,4 @@ jobs:
           scanners: 'vuln'
           severity: 'HIGH,CRITICAL'
           ignore-unfixed: true
-          exit-code: '0'
+          exit-code: '1'
